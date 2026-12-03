@@ -1,5 +1,6 @@
 package com.smugview.app.ui.viewmodel
 
+import com.smugview.app.ui.text.photoTitle
 import com.smugview.app.util.SmugLog
 import com.smugview.app.data.api.AlbumImageData
 import com.smugview.app.data.db.CollectionBookmark
@@ -127,7 +128,7 @@ class CollectionsController(
                 imageKey = photo.imageKey,
                 collectionId = collectionId,
                 albumKey = getCurrentAlbumKey(),
-                title = photo.title ?: photo.caption,
+                title = photoTitle(photo.title, photo.caption),
                 thumbnailUrl = photo.thumbnailUrl,
                 archivedUri = photo.archivedUri,
                 localFilePath = null,

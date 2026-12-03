@@ -1,5 +1,6 @@
 package com.smugview.app.ui.detail
 
+import com.smugview.app.ui.text.photoTitle
 import com.smugview.app.ui.rememberDominantBackgroundColor
 import com.smugview.app.util.Toaster
 import com.smugview.app.ui.icons.AppIcons
@@ -201,7 +202,7 @@ fun SearchPhotoDetailScreen(
                     modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 16.dp, start = 16.dp, end = 16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    val photoTitle = (currentPhoto.title ?: currentPhoto.caption ?: "").trim()
+                    val photoTitle = (photoTitle(currentPhoto.title, currentPhoto.caption) ?: "").trim()
                     if (photoTitle.isNotEmpty()) {
                         Text(
                             text = photoTitle, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp,
@@ -243,7 +244,7 @@ fun SearchPhotoDetailScreen(
         if (showAddToCollectionDialog && currentPhoto != null) {
             AddToCollectionsDialog(
                 type = "Image", itemKey = currentPhoto.imageKey,
-                title = currentPhoto.title ?: currentPhoto.caption ?: "Untitled Photo",
+                title = photoTitle(currentPhoto.title, currentPhoto.caption) ?: currentPhoto.title ?: "Untitled Photo",
                 albumKeyResolver = { viewModel.albumKeyFor(currentPhoto) }, albumTitle = "Gallery",
                 thumbnailUrl = currentPhoto.thumbnailUrl, imageUrl = currentPhoto.archivedUri ?: currentPhoto.thumbnailUrl,
                 onDismissRequest = { showAddToCollectionDialog = false }, viewModel = viewModel

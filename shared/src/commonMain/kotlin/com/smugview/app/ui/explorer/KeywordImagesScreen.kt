@@ -1,5 +1,6 @@
 package com.smugview.app.ui.explorer
 
+import com.smugview.app.ui.text.photoTitle
 import com.smugview.app.ui.icons.AppIcons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -332,7 +333,7 @@ fun KeywordImagesScreen(
                             ) {
                                 AsyncImage(
                                     model = photo.thumbnailUrl,
-                                    contentDescription = photo.title ?: photo.caption,
+                                    contentDescription = photoTitle(photo.title, photo.caption) ?: "",
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize()
                                 )

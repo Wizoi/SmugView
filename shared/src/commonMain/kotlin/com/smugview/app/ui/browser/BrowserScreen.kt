@@ -1,5 +1,6 @@
 package com.smugview.app.ui.browser
 
+import com.smugview.app.ui.text.photoTitle
 import com.smugview.app.ui.icons.AppIcons
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
@@ -375,7 +376,7 @@ fun BrowserScreen(
                         ) {
                             AsyncImage(
                                 model = image.archivedUri ?: image.thumbnailUrl?.replace("/Th/", "/L/")?.replace("/th/", "/l/"),
-                                contentDescription = image.title ?: image.caption,
+                                contentDescription = photoTitle(image.title, image.caption) ?: "",
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier.fillMaxSize()
                             )
@@ -402,12 +403,12 @@ fun BrowserScreen(
                                     .padding(24.dp)
                             ) {
                                 Text(
-                                    text = image.title ?: image.caption ?: "Untitled",
+                                    text = photoTitle(image.title, image.caption) ?: "Untitled",
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 18.sp,
                                     color = Color.White
                                 )
-                                if (!image.caption.isNullOrEmpty() && image.title != image.caption) {
+                                if (!image.caption.isNullOrBlank() && photoTitle(image.title, image.caption) != image.caption) {
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
                                         text = image.caption ?: "",

@@ -1,5 +1,6 @@
 package com.smugview.app.ui.detail
 
+import com.smugview.app.ui.text.photoTitle
 import com.smugview.shared.generated.Res
 import com.smugview.shared.generated.camera_apple
 import com.smugview.shared.generated.camera_canon
@@ -438,7 +439,7 @@ fun PhotoDetailScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     // Title text displayed above the capsule button section
-                    val photoTitle = currentPhoto.title ?: currentPhoto.caption ?: ""
+                    val photoTitle = photoTitle(currentPhoto.title, currentPhoto.caption) ?: ""
                     if (photoTitle.trim().isNotEmpty()) {
                         Text(
                             text = photoTitle.trim(),
@@ -467,7 +468,7 @@ fun PhotoDetailScreen(
                     Spacer(modifier = Modifier.height(16.dp))
 
                     // Metadata details text formatted as "Image X of Y"
-                    val footerTitle = currentPhoto.title ?: currentPhoto.caption ?: ""
+                    val footerTitle = photoTitle(currentPhoto.title, currentPhoto.caption) ?: ""
                     val footerText = if (footerTitle.trim().isNotEmpty()) {
                         "Image ${pagerState.currentPage + 1} of ${lazyPhotos.itemCount} • ${footerTitle.trim()} • Photo by ${nickname ?: "Owner"}"
                     } else {
@@ -513,7 +514,7 @@ fun PhotoDetailScreen(
             AddToCollectionsDialog(
                 type = "Image",
                 itemKey = currentPhoto.imageKey,
-                title = currentPhoto.title ?: currentPhoto.caption ?: "Untitled Photo",
+                title = photoTitle(currentPhoto.title, currentPhoto.caption) ?: currentPhoto.title ?: "Untitled Photo",
                 albumKey = albumKey,
                 albumTitle = viewModel.currentAlbumTitle ?: "Gallery",
                 thumbnailUrl = currentPhoto.thumbnailUrl,
