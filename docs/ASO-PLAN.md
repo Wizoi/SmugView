@@ -15,6 +15,8 @@ Your own consoles already show the real numbers (section 6), so any claim in an 
 Sources: [MobileAction on black-hat ASO](https://www.mobileaction.co/blog/black-hat-aso-app-store-optimization),
 [red flags when hiring an ASO company](https://www.tekrevol.com/blogs/app-store-optimization-company-red-flag/).
 
+**One of the pitch pages (owner's screenshot, 2026-12-03).** It shows a "Today" and a "Rebuilt" App Store card, a "page score" of 34 going to 81, and two prices: $19 a month ("we publish it", keyword ranks, weekly report, A/B tests, languages) or $29 once for the text and screenshots with the owner uploading them. The score is the vendor's own number, not an Apple or Google metric. Their "rebuilt" name, `SmugView: SmugMug Photo Viewer` (30 characters), puts the SmugMug trademark in the name, which is the Apple guideline 2.3.7 risk in section 4.1, so do not copy it. Their subtitle, `Browse galleries, save offline` (30), is acceptable and is close to the subtitle options below. Their mock's screenshots no longer load (images hotlinked from their server). Everything they offer is in this plan for free.
+
 ## 2. What the stores index (and the limits)
 
 | Field | Apple App Store | Google Play |
@@ -49,6 +51,7 @@ with real search words (photo gallery, search, tags, offline) because they also 
 | Icon | Neon aperture with a small "SmugView" wordmark | The wordmark is unreadable at launcher and search-result sizes, and store guidance generally says to avoid text in icons. Test an aperture-only icon |
 | iOS name | `SmugView` (8 of 30) | Same wasted field |
 | iOS subtitle | `Photo gallery browser` (21 of 30) | Fine words, but "photo" and "gallery" are repeated in the keyword field, which wastes 14 of its 100 characters |
+| iOS live page (vendor's "Today" card, to verify in App Store Connect) | Subtitle shown as "No subtitle"; three screenshots without captions: a gallery grid, a viewer shot that is mostly black bars, a dark info sheet cut off at the edge | If the subtitle really is missing on the live page, the subtitle in `docs/store/ios-listing-text.md` may be saved only on the version in review (1.0.1) and not live yet: check which version holds it. The first three screenshots are what search results show, and no caption says what the app does |
 | iOS keywords | 92 of 100 | Repeats `photo` and `gallery` from the subtitle; 8 characters unused |
 | iOS promo text | 153 of 170 | Fine, but it lists features; the first words should be the job and "no account" |
 | iOS description | Same as Play, with Keychain, AirDrop and Google Cast / AirPlay lines | Not indexed, so only conversion matters. `docs/store/ios-listing-text.md` itself warns that the AirDrop and cast lines were not confirmed on a real device: verify or remove them, because inaccurate metadata risks a rejection |
