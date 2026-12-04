@@ -1,0 +1,51 @@
+name: iOS store listing
+
+# Reads (inspect) or writes (apply) the App Store listing through the App Store Connect API: text from iosApp/store/en-US, screenshots from
+# iosApp/store/screenshots. Uses the same three secrets and the same `testflight` environment (a reviewer must approve each run) as ios-testflight.yml.
+# It never submits anything for review: that stays a manual step in App Store Connect.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'inspect (read only) or apply (write the text and the screenshots)'
+        default: 'inspect'
+      version_string:
+        description: 'apply: the editable App Store version to write to (empty = the first editable one)'
+        default: ''
+      iphone_type:
+        description: 'apply: screenshot display type for the iPhone set (1206x2622)'
+        default: 'APP_IPHONE_67'
+      ipad_type:
+        description: 'apply: screenshot display type for the iPad set (2064x2752)'
+        default: 'APP_IPAD_PRO_3GEN_129'
+      text_only:
+        description: 'apply: 1 = skip the screenshots'
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    environment: testflight
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install pyjwt cryptography
+      - name: Run
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          VERSION_STRING: ${{ inputs.version_string }}
+          IPHONE_TYPE: ${{ inputs.iphone_type }}
+          IPAD_TYPE: ${{ inputs.ipad_type }}
+          TEXT_ONLY: ${{ inputs.text_only }}
+        run: |
+          echo "::add-mask::$ASC_KEY_ID"
+          echo "::add-mask::$ASC_ISSUER_ID"
+          python scripts/asc_listing.py "${{ inputs.mode }}"

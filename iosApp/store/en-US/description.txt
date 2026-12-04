@@ -1,0 +1,19 @@
+Open any public SmugMug photo site by name and browse it the way it deserves: fast, full screen and free of clutter. No account needed.
+
+Following a photographer, team or event? See every gallery in one place, search the whole site at once, and narrow thousands of photos with tag filters.
+
+WHAT YOU CAN DO
+• Browse any public site: enter a SmugMug nickname or custom domain to explore its folders and galleries.
+• Search and filter: find folders, galleries and photos in one search, or include and leave out tags.
+• Sort by when the photo was taken: first shot to latest, or the other way round.
+• Full-screen viewer: swipe between photos, pinch to zoom, use your iPhone or iPad in either orientation.
+• Photo details: camera, lens, exposure settings, capture date and keywords.
+• Save and share: save full-resolution originals to your Photos library, or share a link, a QR code or the picture at Mobile or Original size. Camera details and location are removed from shared JPEGs.
+• Password-protected galleries: enter a password once and SmugView keeps it in your device's Keychain.
+• Collections and offline: build your own collections and keep whole galleries on your device.
+• New-gallery alerts: follow a site and get a notification when it publishes a new gallery. Blue dots show what changed since you last looked.
+• Big screen: send galleries to a Chromecast or other Google Cast device, or to an AirPlay display.
+
+A short "How to use SmugView" guide is one tap away inside the app.
+
+SmugView is an independent app built with the public SmugMug API. It is not affiliated with, endorsed by, or sponsored by SmugMug, Inc.
