@@ -55,6 +55,16 @@ fun SmugViewNavigation(
         navController.navigate(demo) { launchSingleTop = true }
     }
 
+    // Store-screenshot hook (DemoHooks.setLateRoute): a route asked for after start, e.g. the tag results. Not composed unless the CI job asked.
+    if (com.smugview.app.ui.DemoHooks.lateRouteEnabled) {
+        LaunchedEffect(Unit) {
+            while (true) {
+                kotlinx.coroutines.delay(500)
+                com.smugview.app.ui.DemoHooks.takeLateRoute()?.let { navController.navigate(it) { launchSingleTop = true } }
+            }
+        }
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         NavHost(navController = navController, startDestination = "browser") {
             composable("browser") {

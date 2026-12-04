@@ -1,5 +1,6 @@
 package com.smugview.app.ui.browser
 
+import kotlinx.coroutines.flow.first
 import com.smugview.app.util.Toaster
 import com.smugview.app.ui.icons.AppIcons
 import androidx.compose.ui.graphics.graphicsLayer
@@ -98,6 +99,19 @@ fun CollectionsTabView(
     val downloadPhoto = com.smugview.app.ui.detail.rememberPhotoDownloadAction(viewModel)
     var newCollectionName by remember { mutableStateOf("") }
     var selectedCollectionForShortcuts by remember { mutableStateOf<OfflineCollection?>(null) }
+
+    // Store-screenshot hook (DemoHooks.offline): inert unless the iOS CI job set it.
+    LaunchedEffect(Unit) {
+        val spec = com.smugview.app.ui.DemoHooks.takeOffline() ?: return@LaunchedEffect
+        val albumKey = spec.substringBefore("|")
+        val albumTitle = spec.substringAfter("|", albumKey)
+        viewModel.createCollection("Farm Favorites")
+        val col = viewModel.localCollections.first { list -> list.any { it.name == "Farm Favorites" } }.first { it.name == "Farm Favorites" }
+        viewModel.addBookmark(col.id, "Album", albumKey, albumTitle, albumKey, albumTitle)
+        viewModel.keepGalleryOffline(col.id, albumKey, albumTitle)
+        kotlinx.coroutines.delay(20_000)
+        selectedCollectionForShortcuts = col
+    }
 
     val activeDevice by viewModel.activeCastDevice.collectAsState()
     val isCasting by viewModel.isCasting.collectAsState()

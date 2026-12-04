@@ -28,8 +28,11 @@ on:
       search_query:
         description: 'Words to search for inside that folder (scene search-folder)'
         default: ''
+      tag_name:
+        description: 'A tag in that folder (scene tags)'
+        default: ''
       scenes:
-        description: 'Space separated, in order. Known: home album-grid photo info share size folder search-folder hub search collections'
+        description: 'Space separated, in order. Known: home album-grid photo info share size folder search-folder tags offline hub search collections'
         default: 'home album-grid photo info share hub search collections'
       iphone_name:
         description: 'Simulator name for the 6.3-inch iPhone set (1206x2622)'
@@ -52,6 +55,7 @@ jobs:
       IMAGE_KEY: ${{ inputs.image_key }}
       FOLDER_NODE: ${{ inputs.folder_node }}
       SEARCH_QUERY: ${{ inputs.search_query }}
+      TAG_NAME: ${{ inputs.tag_name }}
       SCENES: ${{ inputs.scenes }}
       IPHONE_NAME: ${{ inputs.iphone_name }}
       IPAD_NAME: ${{ inputs.ipad_name }}

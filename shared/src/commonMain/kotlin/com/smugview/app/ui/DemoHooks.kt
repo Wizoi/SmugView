@@ -29,4 +29,18 @@ object DemoHooks {
         sheetPending = false
         return true
     }
+
+    /** True when a route may be asked for after start (`DEMO_TAGS`); the navigation then polls [takeLateRoute]. */
+    var lateRouteEnabled = false
+
+    private var lateRoute: String? = null
+
+    fun setLateRoute(route: String?) { lateRoute = route }
+
+    fun takeLateRoute(): String? = lateRoute.also { lateRoute = null }
+
+    /** `DEMO_OFFLINE=<albumKey>|<title>`: the Collections tab makes a collection, saves that gallery in it, keeps it offline and opens it, once. */
+    var offline: String? = null
+
+    fun takeOffline(): String? = offline.also { offline = null }
 }

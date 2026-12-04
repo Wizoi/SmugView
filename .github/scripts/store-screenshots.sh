@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Takes the App Store screenshot set on two simulators. Called by .github/workflows/ios-store-screenshots.yml, which sets:
-#   SITE, ALBUM_KEY, ALBUM_TITLE, IMAGE_KEY, FOLDER_NODE and SEARCH_QUERY (scenes folder and search-folder), SCENES (space separated), IPHONE_NAME, IPAD_NAME, APP_PATH, BUNDLE_ID, OUT_DIR
+#   SITE, ALBUM_KEY, ALBUM_TITLE, IMAGE_KEY, FOLDER_NODE, SEARCH_QUERY and TAG_NAME (scenes folder, search-folder, tags; scene offline keeps ALBUM_KEY offline), SCENES (space separated), IPHONE_NAME, IPAD_NAME, APP_PATH, BUNDLE_ID, OUT_DIR
 # Output: $OUT_DIR/{iphone,ipad}/NN-scene.jpg, $OUT_DIR/sizes.tsv (file, width, height, alpha, ok), $OUT_DIR/README.md
 # DRAFT, third-party content, not for the store: the default site belongs to SmugMug and its photographers.
 # Written without a Mac: the macOS runner is its first run. Unverified pieces are marked UNVERIFIED.
@@ -33,6 +33,8 @@ scene_env() { # prints "KEY=VALUE" lines
     size) echo "SMUGVIEW_DEMO_ROUTE=photo_detail/${ALBUM_KEY}/${IMAGE_KEY}"; echo "SMUGVIEW_DEMO_SHEET=size" ;;
     folder) echo "SMUGVIEW_DEMO_FOLDER=${FOLDER_NODE:-}" ;;
     search-folder) echo "SMUGVIEW_DEMO_FOLDER=${FOLDER_NODE:-}"; echo "SMUGVIEW_DEMO_SEARCH=${SEARCH_QUERY:-}" ;;
+    tags) echo "SMUGVIEW_DEMO_FOLDER=${FOLDER_NODE:-}"; echo "SMUGVIEW_DEMO_TAGS=${TAG_NAME:-}" ;;
+    offline) echo "SMUGVIEW_DEMO_TAB=Collections"; echo "SMUGVIEW_DEMO_OFFLINE=${ALBUM_KEY}|${ALBUM_TITLE}" ;;
     hub) echo "SMUGVIEW_DEMO_TAB=Hub" ;;
     search) echo "SMUGVIEW_DEMO_TAB=Search" ;;
     collections) echo "SMUGVIEW_DEMO_TAB=Collections" ;;
@@ -78,7 +80,8 @@ run_device() { # $1 = kind (iphone|ipad), $2 = device name
     for line in "${envs[@]+"${envs[@]}"}"; do pairs+=("SIMCTL_CHILD_$line"); done
     echo "-- $kind/$base env: ${envs[*]+"${envs[*]}"}"
     env ${pairs[@]+"${pairs[@]}"} xcrun simctl launch --stdout="$OUT_DIR/raw/$kind/$base.out.txt" --stderr="$OUT_DIR/raw/$kind/$base.err.txt" "$udid" "$BUNDLE_ID" || { echo "::error title=launch failed::$kind/$base"; failed=1; continue; }
-    sleep "$LAUNCH_WAIT"
+    wait_s="$LAUNCH_WAIT"; [ "$scene" = offline ] && wait_s=50  # the kept gallery has to download first
+    sleep "$wait_s"
     # Run 41167973961: the info shots showed the home screen, so the app was gone. Record whether it is still running and print any crash report.
     if xcrun simctl spawn "$udid" launchctl list 2>/dev/null | grep -q "$BUNDLE_ID"; then echo "   app still running: $kind/$base"; else echo "::warning title=app not running::$kind/$base: the app is gone at screenshot time"; fi
     for ips in $(ls -t "$HOME"/Library/Logs/DiagnosticReports/*.ips 2>/dev/null | head -2); do

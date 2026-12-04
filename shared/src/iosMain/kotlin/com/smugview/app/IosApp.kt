@@ -133,6 +133,20 @@ fun SmugViewIosApp() {
                     }
                 }
             }
+            // DEMO_TAGS=<tag> (with DEMO_FOLDER): the Tags tab opens from that folder, selects the tag and shows its results.
+            // DEMO_OFFLINE=<albumKey>|<title> (with DEMO_TAB=Collections): see DemoHooks.offline.
+            DemoHooks.offline = (env["SMUGVIEW_DEMO_OFFLINE"] as? String)?.trim()?.takeIf { it.isNotEmpty() }
+            (env["SMUGVIEW_DEMO_TAGS"] as? String)?.trim()?.takeIf { it.isNotEmpty() }?.let { tagName ->
+                DemoHooks.lateRouteEnabled = true
+                CoroutineScope(Dispatchers.Main).launch {
+                    delay(9000) // the folder opens at 6 s (DEMO_FOLDER)
+                    vm.setActiveTab(BrowserTab.TagSearch)
+                    delay(6000) // the tag scan of that folder
+                    vm.selectTag(tagName)
+                    delay(1000)
+                    DemoHooks.setLateRoute("keyword_images")
+                }
+            }
             // CI trace: `SIMCTL_CHILD_SMUGVIEW_DEBUG=1` prints what the app thinks, to stdout, every 5 s (the key's length, never its value).
             if (NSProcessInfo.processInfo.environment["SMUGVIEW_DEBUG"] != null) {
                 CoroutineScope(Dispatchers.Default).launch {
