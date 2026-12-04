@@ -152,7 +152,24 @@ def apply(aid):
     replace_screenshots(loc["id"], os.environ["IPAD_TYPE"], STORE + "screenshots/ipad")
 
 
+def attach(aid):
+    """Attaches the newest processed (VALID) build of VERSION_STRING to that editable version. Does not submit anything."""
+    want = os.environ["VERSION_STRING"]
+    v = next((x for x in items(f"/v1/apps/{aid}/appStoreVersions?limit=20")
+              if x["attributes"]["versionString"] == want and x["attributes"]["appStoreState"] in EDITABLE), None)
+    if v is None:
+        raise SystemExit(f"::error::no editable version {want}")
+    r = call("GET", f"/v1/builds?filter[app]={aid}&filter[preReleaseVersion.version]={want}&sort=-uploadedDate&limit=10")
+    ok = [b for b in r.get("data", []) if b["attributes"]["processingState"] == "VALID" and not b["attributes"].get("expired")]
+    print("builds for", want, [(b["attributes"]["version"], b["attributes"]["processingState"]) for b in r.get("data", [])])
+    if not ok:
+        raise SystemExit("::error title=no processed build yet::wait for Apple to finish processing, then run again")
+    b = ok[0]
+    call("PATCH", f"/v1/appStoreVersions/{v['id']}/relationships/build", {"data": {"type": "builds", "id": b["id"]}})
+    print("attached build", b["attributes"]["version"], "to version", want)
+
+
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "inspect"
     aid = app_id()
-    inspect(aid) if mode == "inspect" else apply(aid)
+    {"inspect": inspect, "apply": apply, "attach": attach}[mode](aid)
