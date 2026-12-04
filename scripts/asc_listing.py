@@ -64,9 +64,11 @@ def inspect(aid):
     for v in items(f"/v1/apps/{aid}/appStoreVersions?limit=20"):
         a = v["attributes"]
         print("version", a["versionString"], a["platform"], a["appStoreState"], v["id"])
+        b = call("GET", f"/v1/appStoreVersions/{v['id']}/build", ok404=True).get("data")
+        print("  build:", (b or {}).get("attributes", {}).get("version"), (b or {}).get("attributes", {}).get("processingState"))
         for loc in items(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations"):
             la = loc["attributes"]
-            print("  loc", la["locale"], {k: len(la.get(k) or "") for k in ("description", "keywords", "promotionalText", "whatsNew")}, "keywords:", la.get("keywords"))
+            print("  loc", la["locale"], {k: len(la.get(k) or "") for k in ("description", "keywords", "promotionalText", "whatsNew")}, "keywords:", la.get("keywords"), "| promo:", la.get("promotionalText"), "| whatsNew:", (la.get("whatsNew") or "")[:80])
             for s in items(f"/v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets"):
                 shots = items(f"/v1/appScreenshotSets/{s['id']}/appScreenshots")
                 dims = [(x["attributes"].get("imageAsset") or {}).get("width") for x in shots]
