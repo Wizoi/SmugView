@@ -4,6 +4,10 @@ name: iOS store listing
 # iosApp/store/screenshots. Uses the same three secrets and the same `testflight` environment (a reviewer must approve each run) as ios-testflight.yml.
 # It never submits anything for review: that stays a manual step in App Store Connect.
 on:
+  # A new workflow cannot be dispatched by name until it is on the default branch, so a change to iosApp/store/request.env on this branch starts it too.
+  push:
+    branches: [spike/ios-stage3]
+    paths: ['iosApp/store/request.env']
   workflow_dispatch:
     inputs:
       mode:
@@ -41,6 +45,7 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          MODE: ${{ inputs.mode }}
           VERSION_STRING: ${{ inputs.version_string }}
           IPHONE_TYPE: ${{ inputs.iphone_type }}
           IPAD_TYPE: ${{ inputs.ipad_type }}
@@ -48,4 +53,8 @@ jobs:
         run: |
           echo "::add-mask::$ASC_KEY_ID"
           echo "::add-mask::$ASC_ISSUER_ID"
-          python scripts/asc_listing.py "${{ inputs.mode }}"
+          # On a push the settings come from iosApp/store/request.env (MODE, VERSION_STRING, IPHONE_TYPE, IPAD_TYPE, TEXT_ONLY).
+          if [ "${{ github.event_name }}" = push ]; then set -a; . iosApp/store/request.env; set +a; fi
+          : "${IPHONE_TYPE:=APP_IPHONE_67}" "${IPAD_TYPE:=APP_IPAD_PRO_3GEN_129}"
+          export IPHONE_TYPE IPAD_TYPE
+          python scripts/asc_listing.py "${MODE:-inspect}"
