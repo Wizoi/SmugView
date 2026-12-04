@@ -48,12 +48,12 @@ Search runs scoped to that folder: "alpaca farm" finds the 4 alpacas and nothing
 | Set | Files (local only, `build/store-shots/`) | Shots |
 |---|---|---|
 | Play phone 1080x1920 | `play-v2/` | 1 folder, 2 search, 3 viewer, 4 tags, 5 info, 6 offline, 7 share |
-| iPhone 1206x2622 | `ios-final/iphone/` | 1 folder, 2 search, 3 viewer, 4 info, 5 share size |
-| iPad 2064x2752 | `ios-final/ipad/` | same five |
-| Tilted test | `play-tilt/` | 3 shots, `TILT=6 python scripts/caption-screenshots.py ...` |
+| iPhone 1206x2622 | `ios-final/iphone/` | 1 folder, 2 search, 3 viewer, 4 tags, 5 info, 6 offline, 7 share size |
+| iPad 2064x2752 | `ios-final/ipad/` | same seven |
+| Tilted test | `play-tilt/`, `ios-tilt/{iphone,ipad}/` | 3 shots each, `TILT=6 python scripts/caption-screenshots.py ...` |
 
 - Android: emulator SmugView34, local debug build, demo status bar (`sysui_demo_allowed`, clock 0941, battery 100); raw captures in `v2/`.
-- iOS: `ios-store-screenshots.yml` on `spike/ios-stage3`, runs 47231755616 (album-grid photo info share size) and 47238290289 (folder, search-folder), ~48 min each. Inputs: `site=idzifamily album_key=BtQ4Bx album_title=Alpacas image_key=xwNcb9L folder_node=DJZTcN search_query="alpaca farm"`. The default simulators were gone on the Xcode 27.1 runner: now `iPhone 18 Pro` and `iPad Pro 13-inch (M5)`. New scenes `folder` and `search-folder` use `SMUGVIEW_DEMO_FOLDER` / `SMUGVIEW_DEMO_SEARCH` (iosMain `IosApp.kt`, inert in a normal launch).
-- Not on iOS: tags (no demo hook for the tag results screen) and offline (needs a kept gallery). Not anywhere: cast (needs a real-device test).
-- Known weak spots: shot 1's header is the site's banner (a plush toy), not an animal; the iPad folder and search shots leave the lower half empty; shot 6 shows one card.
+- iOS: `ios-store-screenshots.yml` on `spike/ios-stage3`, runs 47231755616 (album-grid photo info share size), 47238290289 (folder, search-folder) and 47421163036 (tags, offline), ~48 min each. Inputs: `site=idzifamily album_key=BtQ4Bx album_title=Alpacas image_key=xwNcb9L folder_node=DJZTcN search_query="alpaca farm"`. The default simulators were gone on the Xcode 27.1 runner: now `iPhone 18 Pro` and `iPad Pro 13-inch (M5)`. New scenes `folder`, `search-folder`, `tags` and `offline` use `SMUGVIEW_DEMO_FOLDER` / `_SEARCH` / `_TAGS` / `_OFFLINE` (iosMain `IosApp.kt`, `DemoHooks`, inert in a normal launch; the offline scene waits 50 s for the kept gallery to download).
+- Not anywhere: cast (needs a real-device test). The iOS offline shot shows one kept gallery (Alpacas, 4 MB); the Android one shows two (Goats 3 MB, Alpacas 4 MB).
+- Known weak spots: shot 1's header is the site's banner (a plush toy), not an animal; the iPad folder and search shots leave the lower half empty.
 - Nothing here is uploaded. The store listing, ASO copy and uploads need the owner's yes.
