@@ -123,3 +123,10 @@ submit. The build number is the workflow's run number plus `build_offset`, so it
   the app showed "isn't responding"); stop adb and start the emulator first, then the adb server, if it shows `offline`.
 - **Release order that worked:** full test suite green, version bump and release notes, push, publish to internal, promote to alpha,
   staged production only with the owner's explicit yes. The owner decides production and App Store submission.
+
+## 6. Changing the store listing from the repo (done 2026-12-04)
+
+- **Play:** edit `app/src/main/play/listings/en-US/` (title, descriptions, `graphics/phone-screenshots`, `graphics/feature-graphic`), then `./gradlew :app:publishReleaseListing`. It commits a Play edit; it is not an app release. Phone screenshots: 1080x1920 RGB PNGs sort by file name.
+- **App Store:** `.github/workflows/ios-store-listing.yml` + `scripts/asc_listing.py` talk to the App Store Connect API with the same three secrets as TestFlight. `inspect` is read only; `apply` writes the text in `iosApp/store/en-US` and the JPEGs in `iosApp/store/screenshots` to the editable version and never submits anything for review. Start a run by changing `iosApp/store/request.env` (a new workflow cannot be dispatched by name until it is on the default branch).
+- A 1206x2622 iPhone set goes into display type `APP_IPHONE_61`, a 2064x2752 iPad set into `APP_IPAD_PRO_3GEN_129` (what the live listing already used). Text and name/subtitle go to the version in `PREPARE_FOR_SUBMISSION`; the live version stays as it was until a new version is submitted with a build attached. Promotional text is the one field that can change on the live version without review.
+- The listing text lives in two places on purpose: Play files under `app/src/main/play`, App Store files under `iosApp/store`. The reasoning and the unverified claims are in [ASO-PLAN.md](ASO-PLAN.md).
