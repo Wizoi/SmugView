@@ -80,6 +80,7 @@ submit. The build number is the workflow's run number plus `build_offset`, so it
 - `macos-15` has Xcode up to 26.3 (default 16.4); `macos-26` up to 26.6. **Xcode 27 is on its own image label, `xcode-27`**
   (27.0, 27.1 default, 27.2; macOS 27 base). Use `runs-on: xcode-27` and `sudo xcode-select -s /Applications/Xcode_27.1.app`.
   Source: actions/runner-images issue 14404. Re-check the list monthly; it changes.
+- **Simulators on `xcode-27`** (2026-12-04): iPhone 17, 17e, 18 Pro, 18 Pro Max, iPhone Air, iPhone Duo; iPad (A16), Air 11/13 (M4), Pro 11/13 (M5), mini. `iPhone 16 Pro` and `iPad Pro 13-inch (M4)` no longer exist, so a workflow pinned to them fails at the first step. Use `iPhone 18 Pro` (1206x2622) and `iPad Pro 13-inch (M5)` (2064x2752).
 - iPhone Duo (foldable) builds are the reason to be on 27.1 or later (runner-images comments).
 - Kotlin/Native 2.3.21, Compose Multiplatform, XcodeGen and the Google Cast static library all built on Xcode 27.1 with no code change.
 - A prebuilt binary built with an older SDK links on a newer Xcode. The reverse is what broke: the Cast static library references an

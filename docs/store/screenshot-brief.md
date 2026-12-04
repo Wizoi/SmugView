@@ -39,3 +39,21 @@ Then send me the folder link (or the nickname and folder name). I will check it 
 
 Sizes: Play phone 1080x1920 canvas; iPhone 1206x2622; iPad 13-inch 2064x2752. Captioning: `scripts/caption-screenshots.py` (real screen under a caption, flat PNG, no alpha).
 A variant with the phone frame tilted a few degrees (caption kept straight) is made as a test, not as the default.
+
+## Result (2026-12-04): what was made and how to make it again
+
+Demo content: public folder `Cuddly Animal Farm` (node `DJZTcN`) with Alpacas (album `BtQ4Bx`), Goats, Cows and Calves, Pigs and Sheep: 19 photos, titles, tags (`Animals`, `Farm`, `2026` plus the animal), camera data kept. The old `Demo Gallery` album was deleted.
+Search runs scoped to that folder: "alpaca farm" finds the 4 alpacas and nothing from the owner's private galleries (an entire-site search for "alpaca" also returned photos from a private gallery, 2026-12-03).
+
+| Set | Files (local only, `build/store-shots/`) | Shots |
+|---|---|---|
+| Play phone 1080x1920 | `play-v2/` | 1 folder, 2 search, 3 viewer, 4 tags, 5 info, 6 offline, 7 share |
+| iPhone 1206x2622 | `ios-final/iphone/` | 1 folder, 2 search, 3 viewer, 4 info, 5 share size |
+| iPad 2064x2752 | `ios-final/ipad/` | same five |
+| Tilted test | `play-tilt/` | 3 shots, `TILT=6 python scripts/caption-screenshots.py ...` |
+
+- Android: emulator SmugView34, local debug build, demo status bar (`sysui_demo_allowed`, clock 0941, battery 100); raw captures in `v2/`.
+- iOS: `ios-store-screenshots.yml` on `spike/ios-stage3`, runs 47231755616 (album-grid photo info share size) and 47238290289 (folder, search-folder), ~48 min each. Inputs: `site=idzifamily album_key=BtQ4Bx album_title=Alpacas image_key=xwNcb9L folder_node=DJZTcN search_query="alpaca farm"`. The default simulators were gone on the Xcode 27.1 runner: now `iPhone 18 Pro` and `iPad Pro 13-inch (M5)`. New scenes `folder` and `search-folder` use `SMUGVIEW_DEMO_FOLDER` / `SMUGVIEW_DEMO_SEARCH` (iosMain `IosApp.kt`, inert in a normal launch).
+- Not on iOS: tags (no demo hook for the tag results screen) and offline (needs a kept gallery). Not anywhere: cast (needs a real-device test).
+- Known weak spots: shot 1's header is the site's banner (a plush toy), not an animal; the iPad folder and search shots leave the lower half empty; shot 6 shows one card.
+- Nothing here is uploaded. The store listing, ASO copy and uploads need the owner's yes.
