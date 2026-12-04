@@ -70,6 +70,8 @@ with SmugMug directly. So:
 - **Do not put "SmugMug" in either store's name, title, subtitle or iOS keyword field.** It stays in the descriptions (nominative use, with the existing non-affiliation line) and in the Play short description, where it is already live.
 - If SmugMug's confirmation is in writing, keep it ready for App Review. It does not make the keyword field safe, but it is the first thing a reviewer asks for.
 
+**Decision (owner, 2026-12-04):** "SmugMug" goes back in. Play title is now `SmugView: Viewer for SmugMug` (28/30); the iOS keyword field has `smugmug` again (98/100; it was in 1.0 to 1.0.2 and passed review); the iOS name stays brand-free. Both descriptions name SmugMug and carry the non-affiliation line. One precedent found: "Sync Photo - SmugMug" by River Rock Logic (third party, App Store id340225110, updated 2025-04-18, same disclaimer). Smugly (a Mac app) was reportedly taken down in 2023; the reason could not be confirmed. Watch for any trademark complaint from SmugMug and keep the 2026-08-01 confirmation (docs/PUBLISH.md) ready.
+
 ### 4.2 Google Play
 
 | Field | Proposed | Count |
