@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Takes the App Store screenshot set on two simulators. Called by .github/workflows/ios-store-screenshots.yml, which sets:
-#   SITE, ALBUM_KEY, ALBUM_TITLE, IMAGE_KEY, SCENES (space separated), IPHONE_NAME, IPAD_NAME, APP_PATH, BUNDLE_ID, OUT_DIR
+#   SITE, ALBUM_KEY, ALBUM_TITLE, IMAGE_KEY, FOLDER_NODE and SEARCH_QUERY (scenes folder and search-folder), SCENES (space separated), IPHONE_NAME, IPAD_NAME, APP_PATH, BUNDLE_ID, OUT_DIR
 # Output: $OUT_DIR/{iphone,ipad}/NN-scene.jpg, $OUT_DIR/sizes.tsv (file, width, height, alpha, ok), $OUT_DIR/README.md
 # DRAFT, third-party content, not for the store: the default site belongs to SmugMug and its photographers.
 # Written without a Mac: the macOS runner is its first run. Unverified pieces are marked UNVERIFIED.
@@ -31,6 +31,8 @@ scene_env() { # prints "KEY=VALUE" lines
     info) echo "SMUGVIEW_DEMO_ROUTE=photo_detail/${ALBUM_KEY}/${IMAGE_KEY}"; echo "SMUGVIEW_DEMO_SHEET=info" ;;
     share) echo "SMUGVIEW_DEMO_ROUTE=photo_detail/${ALBUM_KEY}/${IMAGE_KEY}"; echo "SMUGVIEW_DEMO_SHEET=share" ;;
     size) echo "SMUGVIEW_DEMO_ROUTE=photo_detail/${ALBUM_KEY}/${IMAGE_KEY}"; echo "SMUGVIEW_DEMO_SHEET=size" ;;
+    folder) echo "SMUGVIEW_DEMO_FOLDER=${FOLDER_NODE:-}" ;;
+    search-folder) echo "SMUGVIEW_DEMO_FOLDER=${FOLDER_NODE:-}"; echo "SMUGVIEW_DEMO_SEARCH=${SEARCH_QUERY:-}" ;;
     hub) echo "SMUGVIEW_DEMO_TAB=Hub" ;;
     search) echo "SMUGVIEW_DEMO_TAB=Search" ;;
     collections) echo "SMUGVIEW_DEMO_TAB=Collections" ;;

@@ -119,6 +119,20 @@ fun SmugViewIosApp() {
                     }
                 }
             }
+            // DEMO_FOLDER=<nodeId> opens that folder in the Folders tab; with DEMO_SEARCH=<query> the Search tab then opens from that folder
+            // (its scope becomes "Folder: <name>", as in a normal tap) and runs the query. Both unset in a normal launch.
+            (env["SMUGVIEW_DEMO_FOLDER"] as? String)?.trim()?.takeIf { it.isNotEmpty() }?.let { nodeId ->
+                val query = (env["SMUGVIEW_DEMO_SEARCH"] as? String)?.trim().orEmpty()
+                CoroutineScope(Dispatchers.Main).launch {
+                    delay(6000) // after the saved site has loaded
+                    vm.openFolderShortcut(nodeId)
+                    if (query.isNotEmpty()) {
+                        delay(5000)
+                        vm.setActiveTab(BrowserTab.Search)
+                        vm.performSearch(query)
+                    }
+                }
+            }
             // CI trace: `SIMCTL_CHILD_SMUGVIEW_DEBUG=1` prints what the app thinks, to stdout, every 5 s (the key's length, never its value).
             if (NSProcessInfo.processInfo.environment["SMUGVIEW_DEBUG"] != null) {
                 CoroutineScope(Dispatchers.Default).launch {

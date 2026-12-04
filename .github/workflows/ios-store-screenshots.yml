@@ -22,15 +22,21 @@ on:
       image_key:
         description: 'Image key of a photo in that album (first photo)'
         default: 'fdMT7mj'
+      folder_node:
+        description: 'Node id of a folder on that site (scenes folder and search-folder)'
+        default: ''
+      search_query:
+        description: 'Words to search for inside that folder (scene search-folder)'
+        default: ''
       scenes:
-        description: 'Space separated, in order. Known: home album-grid photo info share size hub search collections'
+        description: 'Space separated, in order. Known: home album-grid photo info share size folder search-folder hub search collections'
         default: 'home album-grid photo info share hub search collections'
       iphone_name:
         description: 'Simulator name for the 6.3-inch iPhone set (1206x2622)'
-        default: 'iPhone 16 Pro'
+        default: 'iPhone 18 Pro'
       ipad_name:
         description: 'Simulator name for the iPad 13-inch set'
-        default: 'iPad Pro 13-inch (M4)'
+        default: 'iPad Pro 13-inch (M5)'
 
 permissions:
   contents: write
@@ -44,6 +50,8 @@ jobs:
       ALBUM_KEY: ${{ inputs.album_key }}
       ALBUM_TITLE: ${{ inputs.album_title }}
       IMAGE_KEY: ${{ inputs.image_key }}
+      FOLDER_NODE: ${{ inputs.folder_node }}
+      SEARCH_QUERY: ${{ inputs.search_query }}
       SCENES: ${{ inputs.scenes }}
       IPHONE_NAME: ${{ inputs.iphone_name }}
       IPAD_NAME: ${{ inputs.ipad_name }}
