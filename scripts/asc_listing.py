@@ -59,8 +59,18 @@ def app_id():
     return d[0]["id"]
 
 
+def builds(aid):
+    r = call("GET", f"/v1/builds?filter[app]={aid}&sort=-uploadedDate&limit=10&include=preReleaseVersion")
+    pre = {i["id"]: i["attributes"]["version"] for i in r.get("included", []) if i["type"] == "preReleaseVersions"}
+    for b in r.get("data", []):
+        a = b["attributes"]
+        pid = ((b.get("relationships", {}).get("preReleaseVersion") or {}).get("data") or {}).get("id")
+        print("build", pre.get(pid), "(" + str(a["version"]) + ")", a["processingState"], "uploaded", a.get("uploadedDate"), "expired" if a.get("expired") else "")
+
+
 def inspect(aid):
     print("app", aid)
+    builds(aid)
     for v in items(f"/v1/apps/{aid}/appStoreVersions?limit=20"):
         a = v["attributes"]
         print("version", a["versionString"], a["platform"], a["appStoreState"], v["id"])
