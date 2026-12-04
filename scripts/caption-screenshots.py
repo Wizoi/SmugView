@@ -77,6 +77,22 @@ def make(kind, shot, head, sub, out):
     fits = cap_h + src.height <= h  # a screen that fits keeps its rounded bottom corners; one that runs off the edge bleeds
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, src.width - 1, src.height - 1 if fits else src.height * 2], radius=radius, fill=255)
     x = (w - shot_w) // 2
+    tilt = float(os.environ.get("TILT", "0") or 0)  # TILT=6 turns the screen 6 degrees counter-clockwise; the caption stays straight (a test variant)
+    if tilt:
+        layer = Image.new("RGBA", src.size, (0, 0, 0, 0))
+        layer.paste(src, (0, 0), mask)
+        ImageDraw.Draw(layer).rounded_rectangle([0, 0, shot_w - 1, sh], radius=radius, outline=(70, 80, 100, 255), width=3)
+        rot = layer.rotate(tilt, resample=Image.BICUBIC, expand=True)
+        px, py = (w - rot.width) // 2, cap_h - int(rot.height * 0.03)
+        dark = Image.new("RGBA", rot.size, (0, 0, 0, 0))
+        dark.putalpha(rot.split()[3].point(lambda a: 150 if a else 0))
+        shadow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        shadow.paste(dark, (px + 6, py + 14), dark)
+        canvas = Image.alpha_composite(canvas.convert("RGBA"), shadow.filter(ImageFilter.GaussianBlur(24)))
+        canvas.paste(rot, (px, py), rot)  # paste, not alpha_composite: a rotated screen can reach past the canvas edge
+        canvas = canvas.convert("RGB")
+        canvas.save(out, "PNG" if out.endswith(".png") else "JPEG", **({} if out.endswith(".png") else {"quality": 95}))
+        return canvas.size
     shadow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     ImageDraw.Draw(shadow).rounded_rectangle([x, cap_h, x + shot_w, cap_h + sh], radius=radius, fill=(0, 0, 0, 150))
     canvas = Image.alpha_composite(canvas.convert("RGBA"), shadow.filter(ImageFilter.GaussianBlur(24))).convert("RGB")
