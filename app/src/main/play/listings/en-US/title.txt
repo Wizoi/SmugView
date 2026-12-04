@@ -1,1 +1,1 @@
-SmugView: Photo Gallery Viewer
+SmugView: Viewer for SmugMug

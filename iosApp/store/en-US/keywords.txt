@@ -1,1 +1,1 @@
-photographer,portfolio,album,slideshow,tags,search,offline,cast,airplay,zoom,exif,download
+smugmug,photographer,portfolio,album,slideshow,tags,search,offline,cast,airplay,zoom,exif,download
