@@ -130,3 +130,10 @@ submit. The build number is the workflow's run number plus `build_offset`, so it
 - **App Store:** `.github/workflows/ios-store-listing.yml` + `scripts/asc_listing.py` talk to the App Store Connect API with the same three secrets as TestFlight. `inspect` is read only; `apply` writes the text in `iosApp/store/en-US` and the JPEGs in `iosApp/store/screenshots` to the editable version and never submits anything for review. Start a run by changing `iosApp/store/request.env` (a new workflow cannot be dispatched by name until it is on the default branch).
 - A 1206x2622 iPhone set goes into display type `APP_IPHONE_61`, a 2064x2752 iPad set into `APP_IPAD_PRO_3GEN_129` (what the live listing already used). Text and name/subtitle go to the version in `PREPARE_FOR_SUBMISSION`; the live version stays as it was until a new version is submitted with a build attached. Promotional text is the one field that can change on the live version without review.
 - The listing text lives in two places on purpose: Play files under `app/src/main/play`, App Store files under `iosApp/store`. The reasoning and the unverified claims are in [ASO-PLAN.md](ASO-PLAN.md).
+- **Testers off after launch (2026-12-18).** Play: the Developer API cannot pause a testing track. Setting a testing release to `halted`
+  made alpha fall back to its previous release (35) rather than stop, and gave HTTP 500 on `beta` and `External Testers` (no older
+  release to fall back to); a `tracks.update` with `releases: []` validated and committed but changed nothing. `testers.update` with
+  `googleGroups: []` does work (it removed `testers-community@googlegroups.com`). Pause a testing track in the Play Console
+  (Testing > track > Pause track). App Store: `asc_listing.py testers` empties the external TestFlight groups and turns their public
+  links off (internal groups kept); `asc_listing.py submit` sends the editable version with its attached build for App Review and writes
+  What's New from `iosApp/store/en-US/whats_new.txt`. `MODE=testers,submit` in `request.env` runs both.

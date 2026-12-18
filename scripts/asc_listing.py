@@ -169,7 +169,66 @@ def attach(aid):
     print("attached build", b["attributes"]["version"], "to version", want)
 
 
+def testers(aid):
+    """Removes every tester from the EXTERNAL TestFlight groups and turns their public links off. Internal groups are left alone.
+    The groups themselves stay (empty), so they can be filled again later. Tester emails are never printed, only counts."""
+    for g in items(f"/v1/apps/{aid}/betaGroups?limit=50"):
+        a = g["attributes"]
+        if a.get("isInternalGroup"):
+            print("internal group kept:", a["name"])
+            continue
+        if a.get("publicLinkEnabled"):
+            call("PATCH", f"/v1/betaGroups/{g['id']}", {"data": {"type": "betaGroups", "id": g["id"], "attributes": {"publicLinkEnabled": False}}})
+            print("public link turned off:", a["name"])
+        removed, seen = 0, set()
+        while True:
+            batch = items(f"/v1/betaGroups/{g['id']}/betaTesters?limit=50")
+            if not batch or {t["id"] for t in batch} <= seen:  # empty, or the delete did not take (stop rather than loop)
+                break
+            seen |= {t["id"] for t in batch}
+            call("DELETE", f"/v1/betaGroups/{g['id']}/relationships/betaTesters", {"data": [{"type": "betaTesters", "id": t["id"]} for t in batch]})
+            removed += len(batch)
+        print("external group emptied:", a["name"], "testers removed:", removed)
+
+
+def submit(aid):
+    """Submits the editable version VERSION_STRING for App Review, with the build already attached (see attach). Writes What's New from
+    iosApp/store/en-US/whats_new.txt when that file exists. Refuses when no build is attached."""
+    want = os.environ["VERSION_STRING"]
+    v = next((x for x in items(f"/v1/apps/{aid}/appStoreVersions?limit=20")
+              if x["attributes"]["versionString"] == want and x["attributes"]["appStoreState"] in EDITABLE), None)
+    if v is None:
+        raise SystemExit(f"::error::no editable version {want}")
+    b = call("GET", f"/v1/appStoreVersions/{v['id']}/build", ok404=True).get("data")
+    if not b:
+        raise SystemExit(f"::error title=no build::version {want} has no build attached; run attach first")
+    print("version", want, v["attributes"]["appStoreState"], "build", b["attributes"]["version"], "release type", v["attributes"].get("releaseType"))
+    if b["attributes"].get("usesNonExemptEncryption") is None:
+        # Info.plist says ITSAppUsesNonExemptEncryption = false (only the OS's HTTPS); a build that still asks gets the same answer here.
+        call("PATCH", f"/v1/builds/{b['id']}", {"data": {"type": "builds", "id": b["id"], "attributes": {"usesNonExemptEncryption": False}}})
+        print("export compliance answered: no non-exempt encryption")
+    if os.path.exists(STORE + "en-US/whats_new.txt"):
+        loc = next(l for l in items(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations") if l["attributes"]["locale"] == "en-US")
+        call("PATCH", f"/v1/appStoreVersionLocalizations/{loc['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"],
+             "attributes": {"whatsNew": read("whats_new.txt")}}})
+        print("what's new written")
+    open_subs = items(f"/v1/reviewSubmissions?filter[app]={aid}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW&limit=5")
+    sub = open_subs[0] if open_subs else call("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+                                                "relationships": {"app": {"data": {"type": "apps", "id": aid}}}}})["data"]
+    present = {((i.get("relationships", {}).get("appStoreVersion") or {}).get("data") or {}).get("id")
+               for i in items(f"/v1/reviewSubmissions/{sub['id']}/items?include=appStoreVersion")}
+    if v["id"] not in present:
+        call("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
+            "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sub["id"]}},
+            "appStoreVersion": {"data": {"type": "appStoreVersions", "id": v["id"]}}}}})
+    done = call("PATCH", f"/v1/reviewSubmissions/{sub['id']}", {"data": {"type": "reviewSubmissions", "id": sub["id"], "attributes": {"submitted": True}}})
+    print("::notice title=Submitted for App Review::version", want, "build", b["attributes"]["version"], "state", done["data"]["attributes"].get("state"))
+
+
 if __name__ == "__main__":
-    mode = sys.argv[1] if len(sys.argv) > 1 else "inspect"
+    # MODE may name several steps, comma separated, run in order (e.g. testers,submit).
+    modes = (sys.argv[1] if len(sys.argv) > 1 else "inspect").split(",")
     aid = app_id()
-    {"inspect": inspect, "apply": apply, "attach": attach}[mode](aid)
+    for mode in modes:
+        print("==", mode)
+        {"inspect": inspect, "apply": apply, "attach": attach, "testers": testers, "submit": submit}[mode.strip()](aid)

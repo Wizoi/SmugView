@@ -1,0 +1,2 @@
+Fixed:
+- A photo that has a caption but no title now shows its caption in the viewer, the photo grid, search and tag results, and saved photos.
